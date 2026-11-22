@@ -2,7 +2,7 @@
 
 Can a voice assistant prepare the context it will need next before the user finishes speaking, while preserving authorization, grounding and a safe reactive fallback?
 
-Week 1 established the reactive baseline and instrumentation needed to test that question. The local baseline closed on **22 October 2026**. Week 2 added a minimal predictive context experiment. Week 3 compared predictors, calibration and robustness, ending with an adjust decision: continue the learned predictor in shadow mode. These artifacts report the first three weeks.
+Week 1 established the reactive baseline and instrumentation needed to test that question. The local baseline closed on **22 October 2026**. Week 2 added predictive context components; Week 3 compared predictors and kept the learned candidate in shadow mode. Week 4 exercised real local voice components and release controls. The four-week verdict is **conditionally locally validated**, with overall release gate **WARN** and **canary blocked**.
 
 ## Reference workload
 
@@ -29,6 +29,25 @@ A paired replay over 200 turns reported 100% next-state top-k recall and 100% mo
 Rules, transition-frequency lookup and transcript-only logistic regression each matched 40/40 synthetic challenge turns. Under simulated ASR revisions, the learned predictor fell to 28/40 (70%), including four high-confidence errors. Rules and graph lookup retained correct structured scenario/state inputs, so their text-perturbation stability is not an equal-input generalization win.
 
 **Decision: adjust; continue logistic regression in shadow mode**, with rules, then Markov when available, then reactive retrieval as the documented fallback chain. Jev remains `INSUFFICIENT_EVIDENCE`: no live outputs were collected. Local candidate packages preserve evidence, but do not authorize promotion. See [Week 3 evaluation](evaluation/week-03-results.md).
+
+## Week 4 result
+
+The controlled M3 Pro study used Silero, whisper.cpp, BGE-small ONNX, Redis, LadybugDB, grounded templates and Piper. Across 500 paired repetitions of five clean recordings, first-audio path p95 was 956.5 ms reactive versus 867.2 ms predictive, with a mean paired improvement of 138.9 ms. These paths are assembled from measured component durations with shared VAD/ASR/TTS stages and a supplied transcript prefix for prefetch; they are not two independently timed live conversations.
+
+Useful prefetch was 80%, with 20% fallback; all account-lockout repetitions required fallback. Controlled output checks passed after fallback. One locally sustainable active session, bounded failure/interruption tests, a 30-turn stability test and a single-reviewer five-sample voice assessment define the local scope. Production performance remains unvalidated. See [Week 4 results](evaluation/week-04-results.md).
+
+## Week 4 public artifacts
+
+- [Week 4 engineering update](weekly-updates/week-04.md)
+- [Real local runtime architecture](architecture/week-04-local-runtime.md)
+- [Controlled voice benchmark card](datasets/week-04-controlled-voice.md)
+- [Paired results and quality](evaluation/week-04-results.md)
+- [Load, failures and interruption](evaluation/week-04-reliability.md)
+- [Release gates and shared replay](evaluation/week-04-release.md)
+- [Production projection boundaries](evaluation/week-04-production-projections.md)
+- [Conditional local validation decision](decisions/0006-conditional-local-validation.md)
+- [Week 4 safety evidence](threat-model/week-04-local-validation.md)
+- [Week 4 social-post draft](communications/week-04-linkedin.md)
 
 ## Week 3 public artifacts
 
@@ -65,6 +84,6 @@ Rules, transition-frequency lookup and transcript-only logistic regression each 
 
 ## Next experiment
 
-At Week 3 close, the next priorities were stronger ASR-revision handling, independent conversations, matched live Jev evidence and full release-framework validation. Local predictor timing is now recorded, but live end-of-speech-to-first-audio p95 and end-to-end predictive benefit remain unmeasured. The intended success measure remains lower voice latency without degrading quality or exposing unauthorized context.
+The next experiments are diverse-speaker live voice tests with streaming partial transcripts, human interruption during playback, longer thermal tests, blinded multi-rater voice assessment and matched target-database deployments. Jev still needs matched live evidence. Local measurements and shared replay compatibility do not establish production capacity or justify activating predictive consumption.
 
 This public package contains engineering summaries and aggregate evidence. Complete fixtures, traces, labels, prompts, implementation and operational policy internals remain private under the repository's [disclosure policy](../../DISCLOSURE.md).
